@@ -372,6 +372,12 @@ const caixaMensagens = document.getElementById('assistente-mensagens');
 const inputChat = document.getElementById('assistente-input');
 const btnEnviarChat = document.getElementById('assistente-enviar');
 
+// Seleciona o endereço do Flask conforme o ambiente.
+const API_BASE_URL =
+  ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? "http://127.0.0.1:5000"
+    : "https://project-chatbot-py.onrender.com";
+
 btnToggleChat.addEventListener('click', () => {
   janelaChat.hidden = !janelaChat.hidden;
   if (!janelaChat.hidden) inputChat.focus();
@@ -390,11 +396,12 @@ async function enviarMensagemAssistente() {
   caixaMensagens.scrollTop = caixaMensagens.scrollHeight;
 
   try {
-    const resposta = await fetch('http://127.0.0.1:5000/chat', {
+    const resposta = await fetch(`${API_BASE_URL}/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mensagem: texto })
     });
+
 
     const dados = await resposta.json();
     caixaMensagens.innerHTML += `<div class="msg-bot">${dados.resposta}</div>`;
