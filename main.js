@@ -370,26 +370,38 @@ function initializeReveals() {
 }
 
 function initializeActiveNavigation() {
-  if (!("IntersectionObserver" in window) || !menu) return
+  if (!menu) return
   const links = [...menu.querySelectorAll('a[href^="#"]')]
-  const sections = links
-    .map((link) => document.querySelector(link.getAttribute("href")))
-    .filter(Boolean)
+  const items = links
+    .map((link) => ({
+      link,
+      section: document.querySelector(link.getAttribute("href")),
+    }))
+    .filter((item) => item.section)
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const active = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-      if (!active) return
-      links.forEach((link) => {
-        const current = link.getAttribute("href") === `#${active.target.id}`
-        link.toggleAttribute("aria-current", current)
-      })
-    },
-    { rootMargin: "-25% 0px -65%", threshold: [0, 0.1] },
-  )
-  sections.forEach((section) => observer.observe(section))
+  let ticking = false
+
+  function updateActive() {
+    ticking = false
+    const line = innerHeight * 0.3
+    let current = null
+    items.forEach((item) => {
+      if (item.section.getBoundingClientRect().top <= line) current = item
+    })
+    links.forEach((link) => {
+      link.toggleAttribute("aria-current", current?.link === link)
+    })
+  }
+
+  function requestUpdate() {
+    if (ticking) return
+    ticking = true
+    requestAnimationFrame(updateActive)
+  }
+
+  window.addEventListener("scroll", requestUpdate, { passive: true })
+  window.addEventListener("resize", requestUpdate)
+  updateActive()
 }
 
 const year = document.querySelector("#year")
